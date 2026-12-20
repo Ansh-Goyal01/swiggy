@@ -7,3 +7,4 @@ test-results/
 *.log
 fixtures/local/
 .pnpm-store/
+next-env.d.ts

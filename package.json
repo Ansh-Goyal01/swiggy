@@ -16,10 +16,11 @@
     "setup": "node scripts/setup.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@modelcontextprotocol/client": "^2.6.0",
     "@modelcontextprotocol/server": "^2.6.0",
-    "geist": "^1.10.0",
     "iron-session": "^9.1.1",
     "lucide-react": "^1.94.0",
     "mcp-handler": "^2.6.0",

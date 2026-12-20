@@ -1,0 +1,518 @@
+@import "tailwindcss";
+:root {
+  --night: #0e0d0c;
+  --card: #171513;
+  --light: #f4efe8;
+  --dim: #b1a99e;
+  --accent: #ff5a1f;
+  --paper: #fbf8f3;
+  --soft: #f3eee6;
+  --ink: #151311;
+  --secondary: #5b554d;
+  --rust: #b93a0a;
+  --peach: #ffe7dc;
+  --leaf: #1f7a50;
+  --line: #ffffff20;
+  --edge: #15131119;
+  --mono: var(--font-geist-mono);
+}
+body {
+  background: var(--night);
+  color: var(--light);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+button,
+summary,
+a,
+input[type="range"] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+summary {
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+button:active:not(:disabled),
+summary:active {
+  transform: scale(0.97);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+svg.lucide {
+  stroke-width: 1.6;
+  flex: none;
+}
+h1,
+h2,
+h3,
+.serif {
+  font-family: var(--serif), serif;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+small {
+  display: block;
+  font-size: 12px;
+}
+em {
+  font-style: normal;
+  color: var(--accent);
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.welcome {
+  width: min(86%, 1240px);
+  margin: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.welcome header {
+  padding: clamp(24px, 4vh, 56px) 0;
+  position: relative;
+  z-index: 2;
+}
+.brand {
+  gap: 13px;
+  line-height: 1;
+}
+.brand svg {
+  color: var(--accent);
+}
+.brand span {
+  font: 400 40px/0.95 var(--serif);
+  letter-spacing: -0.03em;
+}
+.brand small {
+  margin-top: 6px;
+  color: var(--dim);
+}
+.mode {
+  position: relative;
+  font-size: 14px;
+}
+.mode summary,
+.runtime,
+.password,
+.primary,
+.welcome footer > div,
+.mode button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mode summary {
+  border: 1px solid var(--line);
+  border-radius: 50px;
+  padding: 0 18px;
+  height: 44px;
+  background: var(--card);
+}
+.mode summary::-webkit-details-marker {
+  display: none;
+}
+.mode summary:hover,
+.mode button:hover {
+  background: #24211e;
+}
+.mode svg {
+  width: 16px;
+  height: 16px;
+}
+.mode svg:first-child {
+  color: var(--accent);
+  stroke-width: 2;
+}
+.mode div {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 6px;
+  border-radius: 16px;
+  width: 245px;
+  box-shadow: 0 18px 48px #0006;
+}
+.mode button {
+  width: 100%;
+  padding: 12px;
+  justify-content: space-between;
+  text-align: left;
+  border-radius: 12px;
+}
+.mode small,
+.runtime {
+  color: var(--dim);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: center;
+  position: relative;
+  padding: 32px 0 56px;
+  flex: 1;
+}
+.intro {
+  position: relative;
+  z-index: 1;
+}
+.intro .eyebrow {
+  color: #ffc8a9;
+  letter-spacing: 0.13em;
+}
+.intro .eyebrow svg {
+  color: var(--accent);
+}
+.intro b {
+  height: 3px;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 50%;
+  margin: 0 3px;
+}
+.intro h1 {
+  font-size: clamp(53px, 6.36vw, 92px);
+  margin: 26px 0;
+  line-height: 1.03;
+  letter-spacing: -0.026em;
+  white-space: nowrap;
+}
+.intro p {
+  font-size: clamp(16px, 1.32vw, 19px);
+  line-height: 1.6;
+  color: #c6beb4;
+  letter-spacing: -0.01em;
+}
+.intro form {
+  max-width: 344px;
+  margin-top: 36px;
+  display: grid;
+  gap: 12px;
+}
+.intro [role="alert"] {
+  font-size: 14px;
+  color: #ffab86;
+}
+.password {
+  height: 54px;
+  background: #181614;
+  border: 1px solid #ffffff30;
+  border-radius: 100px;
+  padding: 0 6px 0 22px;
+  color: var(--dim);
+}
+.password:focus-within {
+  border-color: var(--accent);
+}
+.password svg {
+  width: 18px;
+}
+.password input {
+  outline: none;
+  min-width: 0;
+  flex: 1;
+  color: var(--light);
+  font-size: 15px;
+}
+.password input::placeholder {
+  color: var(--dim);
+}
+.password button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.primary {
+  min-height: 56px;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 16px;
+  width: 100%;
+  padding: 10px 18px;
+  gap: 14px;
+}
+.primary:hover:not(:disabled) {
+  background: #ff733f;
+}
+.primary svg {
+  width: 21px;
+  stroke-width: 2;
+}
+.runtime {
+  margin-top: 16px;
+  gap: 7px;
+  justify-content: center;
+  max-width: 344px;
+  font-size: 13px;
+}
+.art {
+  max-width: none;
+  position: absolute;
+  right: -5%;
+  width: 54%;
+  mask-image: radial-gradient(ellipse closest-side, #000 86%, transparent 100%);
+  user-select: none;
+}
+.welcome footer {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: clamp(26px, 4.6vh, 56px) 0;
+  gap: 3%;
+}
+.welcome footer > div {
+  flex: 1;
+  gap: 18px;
+}
+.welcome footer > div:last-child {
+  flex: none;
+}
+.welcome footer > div:not(:last-child):after {
+  content: "";
+  border-top: 1px dashed #ffffff3a;
+  flex: 1;
+  margin-left: 18px;
+}
+.welcome footer svg {
+  width: 30px;
+  height: 30px;
+  color: var(--accent);
+  stroke-width: 1.35;
+}
+.welcome footer strong {
+  font: 500 16px var(--mono);
+}
+.welcome footer small {
+  color: var(--dim);
+  font-size: 14px;
+  margin-top: 3px;
+}
+@media (max-width: 980px) {
+  .welcome {
+    width: 90%;
+  }
+  .intro h1 {
+    font-size: 6.6vw;
+  }
+  .wide {
+    display: none;
+  }
+  .intro p {
+    max-width: 345px;
+  }
+  .welcome footer > div {
+    gap: 10px;
+  }
+}
+@media (max-width: 767px) {
+  .welcome {
+    width: 100%;
+    padding: 0 22px;
+  }
+  .welcome header {
+    padding: 22px 0;
+  }
+  .brand {
+    gap: 7px;
+  }
+  .brand svg {
+    width: 34px;
+  }
+  .brand span {
+    font-size: 32px;
+  }
+  .brand small {
+    margin-top: 4px;
+  }
+  .mode summary {
+    padding: 0 12px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .hero {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: center;
+    padding: 0 0 32px;
+    gap: 6px;
+  }
+  .art {
+    position: static;
+    width: min(88vw, 35svh, 350px);
+  }
+  .intro {
+    text-align: center;
+    width: 100%;
+  }
+  .intro .eyebrow {
+    justify-content: center;
+  }
+  .intro h1 {
+    font-size: min(11.6vw, 64px);
+    margin: 14px auto 16px;
+  }
+  .intro p {
+    margin: auto;
+    font-size: 15px;
+    text-wrap: balance;
+  }
+  .intro form {
+    margin: 24px auto 0;
+  }
+  .runtime {
+    margin: 14px auto 0;
+  }
+  .welcome footer {
+    gap: 0;
+    justify-content: space-between;
+    padding: 24px 0;
+  }
+  .welcome footer > div,
+  .welcome footer > div:last-child {
+    flex: 1;
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+  }
+  .welcome footer svg {
+    width: 23px;
+    height: 23px;
+  }
+  .welcome footer small {
+    font-size: 12px;
+    text-wrap: balance;
+  }
+  .welcome footer strong {
+    font-size: 13px;
+  }
+  .welcome footer > div:not(:last-child):after {
+    display: none;
+  }
+}
+@media (max-width: 385px) {
+  .welcome {
+    padding: 0 14px;
+  }
+  .mode summary svg:first-child {
+    display: none;
+  }
+  .brand svg {
+    width: 29px;
+  }
+  .brand small {
+    max-width: 100px;
+    line-height: 1.15;
+  }
+}
+.mode summary {
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .art {
+    width: min(54%, 78svh);
+    min-width: 39%;
+    right: -3%;
+  }
+  .hero {
+    min-height: min(78svh, 44vw);
+  }
+}
+@media (max-width: 420px) {
+  .brand small {
+    max-width: 116px;
+    line-height: 1.25;
+  }
+  .mode summary {
+    padding: 0 10px;
+  }
+}
+@media (min-width: 768px) and (max-height: 840px) {
+  .hero {
+    padding: 16px 0 28px;
+    min-height: min(71svh, 44vw);
+  }
+  .art {
+    width: min(52%, 74svh);
+  }
+  .intro h1 {
+    font-size: min(6.36vw, 10.6svh);
+    margin: 20px 0;
+  }
+  .intro form {
+    margin-top: 24px;
+  }
+  .welcome footer {
+    padding: 25px 0;
+  }
+  .welcome header {
+    padding: 25px 0;
+  }
+}
+@media (max-width: 767px) {
+  .welcome header {
+    padding: 16px 0;
+  }
+  .brand small {
+    max-width: none;
+    text-wrap: balance;
+  }
+  .art {
+    width: min(86vw, 32svh, 350px);
+  }
+  .hero {
+    padding-bottom: 24px;
+  }
+  .welcome footer {
+    padding: 18px 0;
+  }
+}
+@media (max-width: 767px) and (max-height: 800px) {
+  .art {
+    width: min(75vw, 29svh);
+  }
+  .intro h1 {
+    margin: 10px auto;
+  }
+  .intro form {
+    margin-top: 16px;
+  }
+  .hero {
+    gap: 0;
+    padding-bottom: 16px;
+  }
+  .welcome header,
+  .welcome footer {
+    padding: 12px 0;
+  }
+}
+@media (min-width: 768px) and (min-height: 841px) {
+  .hero {
+    min-height: min(69svh, 44vw);
+  }
+  .art {
+    width: min(54%, 72svh);
+  }
+}

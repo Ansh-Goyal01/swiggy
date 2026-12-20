@@ -1,0 +1,9 @@
+{
+  "area":"JIIT, Sector 62",
+  "restaurant":{"id":"sample","name":"The Bowl Company","rating":4.5},
+  "dishes":[
+    {"id":"paneer","name":"Paneer Tikka Rice Bowl","veg":true,"price":129,"description":"Smoky paneer tikka, fragrant basmati rice and mint chutney.","total":149},
+    {"id":"chicken","name":"Chicken Dum Biryani","veg":false,"price":149,"description":"Slow-cooked chicken, saffron rice and caramelised onions with a side of raita.","total":169},
+    {"id":"rajma","name":"Rajma Chawal","veg":true,"price":119,"description":"Red kidney beans simmered in a rich tomato gravy over steamed rice.","total":139}
+  ]
+}
