@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { defaults, contribution, threshold } from "../lib/economics";
+import { defaults, contribution, threshold, money } from "../lib/economics";
 import { Batch } from "../lib/batch/engine";
 import { crowd, scenarios } from "../lib/batch/simulator";
 import { execute } from "../lib/batch/tools";
 import { canPlace, checkCart, menuDishes, safeArea } from "../lib/swiggy/scrub";
 describe("drop economics", () => {
+  it("preserves paise on bills, savings and discounts", () => {
+    expect(money(119)).toBe("₹119");
+    expect(money(149.5 - 119)).toBe("₹30.50");
+    expect(money(-0.75)).toBe("−₹0.75");
+    expect(money(-0.0000001)).toBe("₹0");
+  });
   it("computes break-even and the buffered targets", () => {
     expect(threshold({ ...defaults, buffer: 0 })).toBe(15);
     expect(threshold()).toBe(20);

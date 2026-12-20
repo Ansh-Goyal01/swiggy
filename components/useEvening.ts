@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import type { MenuFile } from "@/lib/swiggy/menu-file";
 import { toast } from "sonner";
 import { call, useLog } from "@/lib/log";
 import type { Scenario } from "@/lib/batch/simulator";
@@ -10,7 +11,15 @@ import { cutoff, drop, end } from "@/lib/batch/clock";
 export type Screen =
   "tonight" | "dish" | "waiting" | "decision" | "ticket" | "summary" | "solo";
 export type Sheet =
-  "reserve" | "upi" | "scan" | "demo" | "cart" | "solo" | "live" | null;
+  | "reserve"
+  | "upi"
+  | "scan"
+  | "demo"
+  | "cart"
+  | "solo"
+  | "live"
+  | "mess"
+  | null;
 export type Props = { live: boolean; ordering: boolean; recording: boolean };
 export type Evening = ReturnType<typeof useEvening>;
 export const tabs = [
@@ -41,6 +50,8 @@ export function useEvening(props: Props) {
   const initialized = useRef(false),
     pending = useRef(false),
     minute = view?.minute ?? 0;
+  const imported = useRef<MenuFile | undefined>(undefined);
+  const [bills, setBills] = useState<Record<string, Cart>>({});
   const needsAddress = areas.length > 0 && !area && !issue;
   function failure(e: unknown) {
     const msg = e instanceof Error ? e.message : "Connection lost.";
@@ -70,7 +81,12 @@ export function useEvening(props: Props) {
       "/api/swiggy/" + tool,
       tool,
       minute,
-      { ...args, live: useLive, record },
+      {
+        ...args,
+        live: useLive,
+        record,
+        imported: useLive ? undefined : imported.current,
+      },
       args.dishId
         ? "1 meal"
         : tool === "get_addresses"
@@ -149,6 +165,7 @@ export function useEvening(props: Props) {
       setAreas([]);
       setView(undefined);
       setCart(undefined);
+      setBills({});
       pick(undefined);
       setLive(props.live);
       await load(mode, props.live);
@@ -209,6 +226,8 @@ export function useEvening(props: Props) {
         await food("update_food_cart", args);
         const res = await food("get_food_cart", args);
         setCart(res.data);
+        if (live && res.source === "Live")
+          setBills((prev) => ({ ...prev, [d.id]: res.data }));
       } catch (e) {
         if (live) await fallback(scenario);
         else throw e;
@@ -255,6 +274,13 @@ export function useEvening(props: Props) {
             : 0;
   return {
     props,
+    bills,
+    imported: imported.current,
+    changeMenu: (file?: MenuFile) => {
+      if (pending.current || props.live) return;
+      imported.current = file;
+      return restart();
+    },
     view,
     screen,
     page,

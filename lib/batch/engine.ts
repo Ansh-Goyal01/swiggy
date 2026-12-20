@@ -81,6 +81,7 @@ export class Batch {
     };
   }
   advance(to: number) {
+    if (this.state === "released") return;
     const time = Math.min(end, Math.max(to, this.minute));
     if (this.state === "open") {
       const guests = this.holds.filter((h) =>
@@ -100,12 +101,17 @@ export class Batch {
     this.minute = time;
     if (time >= cutoff && this.state === "open") {
       this.state = this.count >= this.target ? "confirmed" : "released";
+      // Even a jump to pickup stops at the decision if service was cancelled.
+      if (this.state === "released") this.minute = cutoff;
       this.holds.forEach((h, i) => {
         h.paid = this.state === "confirmed";
         if (h.paid) {
           // The kitchen numbers bags in packing order, independently of reservation position.
           h.bag = ((i + 2) % this.count) + 1;
-          h.qrToken = crypto.randomUUID();
+          h.qrToken = Array.from(
+            crypto.getRandomValues(new Uint8Array(16)),
+            (n) => n.toString(16).padStart(2, "0"),
+          ).join("");
         }
       });
     }

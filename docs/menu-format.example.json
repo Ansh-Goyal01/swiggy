@@ -1,0 +1,11 @@
+{
+ "source":"Swiggy app",
+ "date":"2026-12-20",
+ "restaurant":"Example restaurant",
+ "rating":4.5,
+ "dishes":[
+  {"name":"Example rice bowl","veg":true,"price":139,"item":139,"delivery":10,"taxes":20,"discount":0,"total":169},
+  {"name":"Example biryani","veg":false,"price":149,"item":149,"delivery":10,"taxes":20,"discount":5,"total":174},
+  {"name":"Example rajma","veg":true,"price":119,"item":119,"delivery":10,"taxes":20,"discount":0,"total":149}
+ ]
+}

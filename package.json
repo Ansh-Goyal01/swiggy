@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "setup": "node scripts/setup.mjs"
+    "setup": "node scripts/setup.mjs",
+    "offline": "node scripts/offline/build.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -40,6 +41,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",

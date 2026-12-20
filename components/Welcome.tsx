@@ -1,4 +1,5 @@
 "use client";
+import { offline, replayStart } from "@/lib/platform";
 import { useState, useRef } from "react";
 import Image from "next/image";
 import {
@@ -97,7 +98,9 @@ export default function Welcome({
                       ? "Explore without signing in"
                       : liveEnabled
                         ? "Sign in with Swiggy"
-                        : "Requires OAuth setup"}
+                        : offline
+                          ? "Unavailable offline"
+                          : "Requires OAuth setup"}
                   </small>
                 </span>
                 {!!i === !!live && <Check />}
@@ -143,9 +146,7 @@ export default function Welcome({
                     return;
                   }
                 }
-                location.assign(
-                  live ? "/api/auth/swiggy/start" : "/?mode=replay",
-                );
+                location.assign(live ? "/api/auth/swiggy/start" : replayStart);
               } catch {
                 say("Connection lost. Please try again.");
                 wait(false);
@@ -185,7 +186,9 @@ export default function Welcome({
           {!locked && (
             <small className="runtime">
               <Clock3 size={15} />
-              3-minute interactive demo
+              {offline
+                ? "Offline demo · Sample data"
+                : "3-minute interactive demo"}
             </small>
           )}
         </div>

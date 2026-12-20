@@ -1,18 +1,14 @@
-import sample from "../../fixtures/sample.json";
+import {
+  demoTools,
+  simulatedFood,
+  type DemoTool,
+  type MenuFile,
+} from "./menu-file";
+export { demoTools } from "./menu-file";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import type { FoodTool, Food, Result } from "./types";
 const folder = path.join(process.cwd(), "fixtures", "local");
-export const demoTools = [
-  "get_addresses",
-  "search_restaurants",
-  "get_restaurant_menu",
-  "search_menu",
-  "flush_food_cart",
-  "update_food_cart",
-  "get_food_cart",
-] as const;
-export type DemoTool = (typeof demoTools)[number];
 export function isDemo(tool: FoodTool): tool is DemoTool {
   return (demoTools as readonly string[]).includes(tool);
 }
@@ -45,31 +41,12 @@ export async function record(
 export async function replay(
   tool: DemoTool,
   dish?: string,
+  imported?: MenuFile,
 ): Promise<Result<Food[DemoTool]>> {
   await new Promise((r) => setTimeout(r, 300 + Math.random() * 400));
+  if (imported) return simulatedFood(tool, dish, imported);
   try {
     return JSON.parse(await readFile(file(tool, dish), "utf-8"));
   } catch {}
-  const d = sample.dishes.find((d) => d.id === dish) ?? sample.dishes[0];
-  if (dish && d.id !== dish) throw Error("No matching recording.");
-  const replies = {
-    get_addresses: { areas: [sample.area] },
-    search_restaurants: sample.restaurant,
-    get_restaurant_menu: {
-      restaurant: sample.restaurant,
-      dishes: sample.dishes,
-    },
-    search_menu: { id: d.id, name: d.name },
-    flush_food_cart: { cleared: true },
-    update_food_cart: { updated: true },
-    get_food_cart: {
-      dish: d.id,
-      total: d.total,
-      item: d.price,
-      delivery: 10,
-      taxes: d.total - d.price - 10,
-      discount: 0,
-    },
-  };
-  return { data: replies[tool], source: "Sample" };
+  return simulatedFood(tool, dish);
 }

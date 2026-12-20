@@ -1,7 +1,9 @@
+import { offline } from "@/lib/platform";
+import { MessCard, MessMenu } from "./Annapurna";
 import { useState } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { motion, useReducedMotion } from "motion/react";
+import { m as motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,14 +16,12 @@ import {
   ShieldCheck,
   Sun,
   ScanLine,
-  Utensils,
   UsersRound,
   MessageCircle,
   Info,
   Wallet,
   CheckCircle2,
   ShoppingBag,
-  DoorOpen,
 } from "lucide-react";
 import type { Evening } from "../useEvening";
 import type { Dish } from "@/lib/batch/engine";
@@ -40,7 +40,9 @@ export function Tag({ e }: { e?: Evening }) {
           ? "Live · Swiggy MCP"
           : e.source === "Replay"
             ? "Replay · " + e.recorded
-            : "Replay · Sample"
+            : e.source === "Imported"
+              ? "Imported · " + e.recorded
+              : "Replay · Sample"
         : "Simulated"}
     </span>
   );
@@ -152,36 +154,21 @@ function Tonight({ e }: P) {
         ))}
       </>
     );
-  if (!m || !v)
-    return (
-      <div className="loading" role="status">
-        <span>Finding tonight’s dinner…</span>
-        <div />
-        <div />
-        <div />
-      </div>
-    );
   return (
     <>
       <div className="row">
         <span className="inline location">
           <MapPin />
-          {e.area} · Gate 2
+          {e.area || "JIIT, Sector 62"} · Gate 2
         </span>
-        <Tag e={e} />
+        {m && v ? (
+          <Tag e={e} />
+        ) : (
+          <span className="tag">{e.live ? "Live" : "Replay"}</span>
+        )}
       </div>
       <h2>Tonight at Gate 2</h2>
-      <div className="mess card">
-        <div className="row">
-          <span className="inline">
-            <Utensils />
-            Mess tonight
-          </span>
-          <Tag />
-        </div>
-        <p>Dal tadka, lauki sabzi, roti & rice</p>
-        <small>Hostel menu sample · Already paid</small>
-      </div>
+      <MessCard onOpen={() => e.open("mess")} />
       <div className="row sectionTitle">
         <h3>Tonight’s Batch</h3>
         <span className="inline">
@@ -189,45 +176,54 @@ function Tonight({ e }: P) {
           8:30 pm
         </span>
       </div>
-      <div className="card restaurant">
-        <div className="row">
-          <strong>{m.restaurant.name}</strong>
-          {m.restaurant.rating && (
-            <span className="rating inline">
-              <Star fill="currentColor" />
-              {m.restaurant.rating}
-            </span>
-          )}
+      {!m || !v ? (
+        <div className="loading" role="status">
+          <span>Finding tonight’s dinner…</span>
+          <div />
         </div>
-        {m.dishes.map((d) => (
-          <button
-            disabled={e.busy}
-            key={d.id}
-            className="dish"
-            onClick={() => e.select(d)}
-          >
-            <Tile d={d} />
-            <span>
-              <Marker veg={d.veg} />
-              {d.name}
-              <small>{money(d.price)} before fees</small>
-            </span>
-            <ChevronRight />
-          </button>
-        ))}
-      </div>
-      <div className="row">
-        <div className="inline">
-          <Ring e={e} small />
-          <div>
-            <strong>
-              {v.count} of {v.threshold} joined
-            </strong>
-            <small>Closes at 7:00 pm</small>
+      ) : (
+        <>
+          <div className="card restaurant">
+            <div className="row">
+              <strong>{m.restaurant.name}</strong>
+              {m.restaurant.rating && (
+                <span className="rating inline">
+                  <Star fill="currentColor" />
+                  {m.restaurant.rating}
+                </span>
+              )}
+            </div>
+            {m.dishes.map((d) => (
+              <button
+                disabled={e.busy}
+                key={d.id}
+                className="dish"
+                onClick={() => e.select(d)}
+              >
+                <Tile d={d} />
+                <span>
+                  <Marker veg={d.veg} />
+                  {d.name}
+                  <small>{money(d.price)} before fees</small>
+                </span>
+                <ChevronRight />
+              </button>
+            ))}
           </div>
-        </div>
-        <Tag />
-      </div>
+          <div className="row">
+            <div className="inline">
+              <Ring e={e} small />
+              <div>
+                <strong>
+                  {v.count} of {v.threshold} joined
+                </strong>
+                <small>Closes at 7:00 pm</small>
+              </div>
+            </div>
+            <Tag />
+          </div>
+        </>
+      )}
     </>
   );
 }
@@ -346,7 +342,9 @@ function Waiting({ e }: P) {
               "Join the 8:30 pm Batch at Gate 2 for " +
                 price +
                 " by 7 pm. " +
-                (typeof window === "undefined" ? "" : location.origin),
+                (offline || typeof window === "undefined"
+                  ? ""
+                  : location.origin),
             )
           }
         >
@@ -411,13 +409,7 @@ function Decision({ e }: P) {
           <Ring e={e} empty />
           <h2>Batch didn’t fill.</h2>
           <p>Nothing charged. Your {price} is released.</p>
-          <div className="mess card">
-            <span className="inline">
-              <DoorOpen />
-              The mess is still open
-            </span>
-            <p>Serves until 9:00 pm · Sample timing</p>
-          </div>
+          <MessCard released onOpen={() => e.open("mess")} />
           <p>
             You can still order separately. You choose whether to pay the
             regular price.
@@ -554,7 +546,7 @@ export function Student({ e, companion }: P & { companion: boolean }) {
     <>
       <motion.section
         key={screen}
-        initial={{ opacity: 0 }}
+        initial={screen === "tonight" ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.22 }}
         className="scroll"
@@ -725,6 +717,7 @@ export function Bill({ e }: P) {
 export function SheetContent({ e }: P) {
   const { sheet } = e;
   if (!sheet) return null;
+  if (sheet === "mess") return <MessMenu />;
   if (sheet === "scan")
     return (
       <>

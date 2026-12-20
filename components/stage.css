@@ -848,14 +848,12 @@
   transform: translateX(20px);
 }
 .loading div {
-  height: 115px;
+  height: 245px;
   border-radius: 14px;
   background: var(--soft);
   margin-top: 16px;
 }
-.loading div:nth-child(3) {
-  height: 290px;
-}
+
 .phones {
   gap: 22px;
 }
@@ -1174,4 +1172,106 @@
     width: 170px;
     height: 170px;
   }
+}
+.notice {
+  text-align: left;
+  display: grid;
+  gap: 4px;
+  min-height: 94px;
+}
+.notice:hover {
+  background: #efe6d9;
+}
+.notice .more {
+  font-size: 13px;
+  gap: 0;
+  color: var(--rust);
+}
+.notice .more svg.lucide {
+  width: 16px;
+  height: 16px;
+}
+.mains {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.mains::first-letter {
+  text-transform: uppercase;
+}
+.annapurna {
+  display: grid;
+  gap: 8px;
+}
+.annapurna h2 {
+  margin-top: 10px;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 6px 0;
+  border-block: 1px solid var(--border);
+  margin: 14px 0 12px;
+}
+.week button {
+  padding: 8px 0;
+  border-radius: 11px;
+  font: 500 16px var(--mono);
+  color: var(--secondary);
+}
+.week button span {
+  display: block;
+  font: 500 12px var(--font-geist-sans);
+  margin-bottom: 3px;
+}
+.week button:hover {
+  background: var(--soft);
+}
+.week button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--accent);
+}
+.meal {
+  padding: 16px 14px;
+}
+.meal time {
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+.meal .lucide {
+  color: var(--rust);
+}
+.meal p {
+  margin-top: 8px;
+  line-height: 1.55;
+}
+.meal.dinner {
+  background: var(--soft);
+  border-radius: 13px;
+  margin-top: 16px;
+}
+.annapurna > small {
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+@media (min-width: 768px) and (max-height: 790px) {
+  .notice {
+    min-height: 0;
+    gap: 2px;
+  }
+}
+.transfer {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.panel .transfer small.error {
+  color: #ffac88;
+}
+.location {
+  min-width: 0;
+}
+.option b,
+.dish > span {
+  overflow-wrap: anywhere;
 }

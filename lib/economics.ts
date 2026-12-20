@@ -13,5 +13,13 @@ export function threshold({
 export function contribution(meals: number, c = defaults) {
   return meals * (c.price - c.variable) - c.dropCost;
 }
-export const money = (n: number) =>
-  (n < 0 ? "−" : "") + "₹" + Math.abs(Math.round(n)).toLocaleString("en-IN");
+const wholeRupees = new Intl.NumberFormat("en-IN");
+const fractionalRupees = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+export function money(n: number) {
+  const paise = Math.round(Math.abs(n) * 100);
+  const formatter = paise % 100 ? fractionalRupees : wholeRupees;
+  return (n < 0 && paise ? "−" : "") + "₹" + formatter.format(paise / 100);
+}

@@ -1,3 +1,5 @@
+import { home, offline } from "@/lib/platform";
+import MenuTransfer from "./MenuTransfer";
 import { useState } from "react";
 import {
   Activity,
@@ -201,6 +203,7 @@ function Scenarios({ e }: P) {
         <RotateCcw />
         Restart evening
       </button>
+      <MenuTransfer e={e} />
     </>
   );
 }
@@ -229,13 +232,15 @@ function RealOrder({ e }: P) {
         <h3>Real order locked</h3>
         <p>
           {!e.live
-            ? "Replay can’t place orders. Sign in with Swiggy in Live mode to use a real cart."
+            ? offline
+              ? "This offline demo cannot place real orders."
+              : "Replay can’t place orders. Sign in with Swiggy in Live mode to use a real cart."
             : !e.props.ordering
               ? "Real orders are disabled in this environment."
               : "Select one live dish with a total below " + money(1000) + "."}
         </p>
         {!e.live && (
-          <a className="secondary" href="/">
+          <a className="secondary" href={home}>
             Back to start
           </a>
         )}

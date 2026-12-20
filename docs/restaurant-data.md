@@ -1,0 +1,25 @@
+# Replacing the restaurant sample
+
+The campus menu already comes from JIIT’s Annapurna notice board for 14–20 December 2026. The restaurant and individual delivery bills are a separate data source.
+
+## Easiest option
+
+Use the Swiggy app with delivery set near JIIT Sector 62. Choose one open restaurant and three single-serving mains, including at least one vegetarian dish. No purchase is needed.
+
+1. Capture the restaurant name and rating, dish names, veg markers, and listed prices. Multiple menu screenshots are fine.
+2. Capture the expanded bill for **each dish separately**, quantity one, with no other items in the cart. Include the item subtotal, delivery fee, taxes, packaging, platform or other charges, discounts, and final amount payable.
+3. Share the date and cropped screenshots. Hide your name, phone, personal address, payment details, and identifiers. Do not share an OTP, cookies or tokens.
+
+Screenshots support a manual price comparison. They cannot establish that Food MCP returned those prices.
+
+## Swiggy Food MCP recording
+
+A single **Swiggy-Batch-menu.json** export is enough for the comparison. In a configured Live session, select an area and view each of the three offers one at a time. Only approve replacing your Swiggy cart if you intend to change it. Return to the menu with the back arrow between dishes. Under **Scenarios → Restaurant data**, use **Export bills (3/3)**. It exports the public restaurant name, rating, date and the three dish prices and totals. Review the file before sharing.
+
+If you already have Food MCP output, the relevant parts are the restaurant name and rating from `search_restaurants`, the three corresponding dishes from `get_restaurant_menu` or `search_menu`, and the three matching `get_food_cart` pricing blocks. Each needs `item_total`, `delivery_charge`, `taxes_and_charges` and `to_pay`. Label the blocks with dish names. Omit private information. We do not need raw address results, order or payment calls.
+
+## Load an export
+
+In Replay, open **Scenarios → Import menu JSON**. On a phone, tap **Demo** first. Import starts a new evening. The session uses those bills across scenario restarts. **Restore original menu** switches back. Reloading the app also resets the import. The offline build keeps the file in the browser. The Next.js build sends its validated fields to the app’s own server to replay the selected dishes.
+
+For manually transcribed prices, use the [example format](menu-format.example.json). The example contains illustrative values. Replace all three entries and the date. Use rupees as numbers without currency symbols. Put combined non-delivery fees and taxes in `taxes`. Use `discount` for the amount deducted. Each row must satisfy `total = item + delivery + taxes − discount`. The `price` field is the menu price, and `item` is the bill subtotal. Use the source “Swiggy app” for screenshots. Imported prices are labeled **Imported** even if the file came from a previous Live session.

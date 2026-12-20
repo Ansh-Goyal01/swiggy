@@ -1,3 +1,4 @@
+import { menuFile } from "@/lib/swiggy/menu-file";
 import { z } from "zod";
 import { session, configured } from "@/lib/session";
 import { room } from "@/lib/batch/store";
@@ -23,6 +24,7 @@ const input = z.object({
   code: z.string().optional(),
   total: z.number().optional(),
   record: z.boolean().optional(),
+  imported: menuFile.optional(),
 });
 const reject = (
   error = "Swiggy is unavailable. Please check your cart in Swiggy.",
@@ -43,7 +45,7 @@ export async function POST(
   if (!a.live) {
     if (!isDemo(tool)) return reject("Replay cannot place orders.", 403);
     try {
-      const response = await replay(tool, a.dishId);
+      const response = await replay(tool, a.dishId, a.imported);
       if (tool === "get_restaurant_menu")
         r.menu = response.data as Food["get_restaurant_menu"];
       return Response.json(response);

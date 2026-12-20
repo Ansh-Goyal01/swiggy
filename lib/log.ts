@@ -1,3 +1,4 @@
+import { send } from "@/lib/platform";
 import type { Source } from "./swiggy/types";
 import { create } from "zustand";
 export type Entry = {
@@ -52,11 +53,7 @@ export async function call<T>(
     }));
   }
   try {
-    const response = await fetch(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-batch-demo": "1" },
-      body: JSON.stringify(args),
-    });
+    const response = await send(path, args);
     if (response.status === 401) {
       location.replace("/gate");
       throw Error("Session expired.");

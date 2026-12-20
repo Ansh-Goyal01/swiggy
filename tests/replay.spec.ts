@@ -38,6 +38,8 @@ for (const [i, scenario] of scenarios.entries()) {
       await expect(
         page.getByText("Nothing charged. Your ₹119 is released."),
       ).toBeVisible();
+      await expect(page.getByText("Dinner starts in 30 min")).toBeVisible();
+      await expect(page.getByText(/7:30–9:30 pm/)).toBeVisible();
       await click("Order now at");
       await expect(page.getByText("Order preview")).toBeVisible();
       await page.keyboard.press("Escape");
@@ -120,4 +122,99 @@ test("returning to the welcome screen preserves gate access", async ({
   await expect(page.getByText("11 of 20 joined", { exact: true })).toBeVisible({
     timeout: 10000,
   });
+});
+
+test("weekly notice has both meal windows and leaves tonight unchanged", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  await page.getByRole("button", { name: /Mess tonight/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Sunday, 20 Dec");
+  await expect(dialog).toContainText("12:00–2:00 pm");
+  await expect(dialog).toContainText("7:30–9:30 pm");
+  await dialog.getByRole("button", { name: "Friday 18 December" }).click();
+  await expect(dialog).toContainText("Palak paneer or egg curry");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".notice")).toContainText("Aloo masala dry");
+});
+test("import applies the right single-dish total through reservation and resets", async ({
+  page,
+}) => {
+  await start(page);
+  const dish = {
+    name: "Rice",
+    veg: true,
+    item: 135,
+    price: 135,
+    delivery: 25,
+    taxes: 13,
+    discount: 5,
+    total: 168,
+  };
+  const data = {
+    source: "Swiggy app",
+    restaurant: "Test Kitchen",
+    date: "2026-12-20",
+    dishes: [dish, { ...dish, name: "Bowl" }, { ...dish, name: "Rajma" }],
+  };
+  const upload = async (value: object) =>
+    page
+      .getByLabel("Restaurant menu file")
+      .first()
+      .setInputFiles({
+        name: "menu.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(value)),
+      });
+  await page.getByRole("tab", { name: "Scenarios" }).click();
+  await upload({ ...data, address: "private" });
+  await expect(page.locator(".transfer").getByRole("alert")).toContainText(
+    "Leave out personal details",
+  );
+  await upload(data);
+  await expect(page.locator(".restaurant")).toContainText("Test Kitchen");
+  await page.getByRole("button", { name: "Compare dinner options" }).click();
+  await expect(page.getByText("Save ₹49 tonight")).toBeVisible();
+  await page.getByRole("button", { name: /Join the Batch/ }).click();
+  await page.getByRole("button", { name: /Reserve with UPI/ }).click();
+  await page.getByRole("button", { name: /Approve hold/ }).click();
+  await expect(page.getByText("You’re in. #12 of 20")).toBeVisible();
+  await page.getByRole("button", { name: "Restore original menu" }).click();
+  await expect(page.locator(".restaurant")).toContainText("The Bowl Company");
+});
+
+test("campus menu stays available while restaurant data loads", async ({
+  page,
+}) => {
+  const gate = await page.request.post("/api/gate", {
+    headers: { "x-batch-demo": "1" },
+    data: { code: process.env.TEST_PASSCODE ?? "batch-test" },
+  });
+  expect(gate.ok()).toBe(true);
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/swiggy/get_addresses", async (route) => {
+    await hold;
+    await route.continue();
+  });
+  try {
+    await page.goto("/?mode=replay");
+    await expect(page.getByText("Finding tonight’s dinner…")).toBeVisible();
+    await page.getByRole("button", { name: /Mess tonight/ }).click();
+    await expect(page.getByRole("dialog")).toContainText("7:30–9:30 pm");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Compare dinner options" }),
+    ).toBeDisabled();
+  } finally {
+    release();
+  }
+  await expect(
+    page.getByRole("button", { name: "Compare dinner options" }),
+  ).toBeEnabled({ timeout: 15000 });
 });
