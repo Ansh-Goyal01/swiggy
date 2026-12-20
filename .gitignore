@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env*
+*.tsbuildinfo
+playwright-report/
+test-results/
+*.log
+fixtures/local/
+.pnpm-store/
