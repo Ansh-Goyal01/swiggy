@@ -1,7 +1,7 @@
 import { defaults, threshold, contribution } from "../economics";
 import { clock, iso, cutoff, drop, desk, end } from "./clock";
 import { crowd, capacity, type Scenario } from "./simulator";
-import sample from "../../fixtures/sample.json";
+import appMenu from "../../fixtures/swiggy-app.json";
 export type Dish = {
   id: string;
   name: string;
@@ -57,7 +57,7 @@ export class Batch {
   target = threshold();
   constructor(
     public scenario: Scenario = "Fills",
-    public menu: Menu = sample,
+    public menu: Menu = appMenu,
   ) {
     this.advance(0);
   }

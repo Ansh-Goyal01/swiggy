@@ -1,0 +1,28 @@
+{
+  "area": "JIIT, Sector 62",
+  "date": "2026-12-20",
+  "restaurant": { "id": "burger-king", "name": "Burger King" },
+  "dishes": [
+    {
+      "id": "whopper",
+      "name": "Original Whopper Veg",
+      "veg": true,
+      "price": 199,
+      "description": "XL bun · Burger only"
+    },
+    {
+      "id": "tacos",
+      "name": "2 Veg Crunchy Tacos + Crispy Veg Burger",
+      "veg": true,
+      "price": 179,
+      "description": "Two tacos and a burger · Combo price"
+    },
+    {
+      "id": "double-patty",
+      "name": "Crispy Veg Double Patty Burger",
+      "veg": true,
+      "price": 79,
+      "description": "Double patty · Offer price"
+    }
+  ]
+}

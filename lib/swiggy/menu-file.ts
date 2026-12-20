@@ -1,5 +1,5 @@
 import { z } from "zod";
-import sample from "../../fixtures/sample.json";
+import appMenu from "../../fixtures/swiggy-app.json";
 import type { Menu } from "../batch/engine";
 import type { Cart, Food, Result } from "./types";
 
@@ -88,7 +88,7 @@ export function simulatedFood(
 ): Result<Food[DemoTool]> {
   const restaurant = imported
     ? { id: "imported", name: imported.restaurant, rating: imported.rating }
-    : sample.restaurant;
+    : appMenu.restaurant;
   const dishes = imported
     ? imported.dishes.map((d, i) => ({
         id: "import-" + i,
@@ -98,30 +98,36 @@ export function simulatedFood(
         description: "One regular serving.",
         total: d.total,
       }))
-    : sample.dishes;
+    : appMenu.dishes;
   const index = dish ? dishes.findIndex((d) => d.id === dish) : 0;
   const d = dishes[index];
   if (!d) throw Error("No matching dish.");
   const bill = imported?.dishes[index];
+  // A multi-item cart cannot establish a single-serving bill.
+  if (tool === "get_food_cart") {
+    if (!bill || !imported) throw Error("Individual fees are unavailable.");
+    const { item, delivery, taxes, discount, total } = bill;
+    return {
+      data: { dish: d.id, item, delivery, taxes, discount, total },
+      source: "Imported",
+      recorded: imported.date,
+    };
+  }
   const responses = {
-    get_addresses: { areas: [sample.area] },
+    get_addresses: { areas: [appMenu.area] },
     search_restaurants: restaurant,
     get_restaurant_menu: { restaurant, dishes },
     search_menu: { id: d.id, name: d.name },
     flush_food_cart: { cleared: true },
     update_food_cart: { updated: true },
-    get_food_cart: {
-      dish: d.id,
-      total: d.total,
-      item: bill?.item ?? d.price,
-      delivery: bill?.delivery ?? 10,
-      taxes: bill?.taxes ?? d.total - d.price - 10,
-      discount: bill?.discount ?? 0,
-    },
   };
   return {
     data: responses[tool],
-    source: imported ? "Imported" : "Sample",
-    recorded: imported?.date,
+    source: imported
+      ? "Imported"
+      : tool === "get_addresses" || tool === "flush_food_cart"
+        ? "Simulated"
+        : "Swiggy app",
+    recorded: imported?.date ?? appMenu.date,
   };
 }

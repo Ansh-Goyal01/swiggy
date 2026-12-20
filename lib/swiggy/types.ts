@@ -27,5 +27,6 @@ export type Food = {
   get_food_orders: { status: string };
 };
 export type FoodTool = keyof Food;
-export type Source = "Live" | "Sample" | "Imported" | "Replay" | "Simulated";
+export type Source =
+  "Live" | "Swiggy app" | "Imported" | "Replay" | "Simulated";
 export type Result<T> = { data: T; source: Source; recorded?: string };

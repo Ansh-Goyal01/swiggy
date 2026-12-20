@@ -41,7 +41,7 @@ export function useEvening(props: Props) {
     [area, setArea] = useState(""),
     [areas, setAreas] = useState<string[]>([]),
     [cart, setCart] = useState<Cart>();
-  const [source, label] = useState<Source>(props.live ? "Live" : "Sample"),
+  const [source, label] = useState<Source>(props.live ? "Live" : "Swiggy app"),
     [recorded, date] = useState(""),
     [record, setRecord] = useState(false),
     [live, setLive] = useState(props.live),
@@ -222,6 +222,7 @@ export function useEvening(props: Props) {
       try {
         const args = { dishId: d.id, consent };
         await food("search_menu", args);
+        if (!live && source === "Swiggy app") return;
         if (live) await food("flush_food_cart", args);
         await food("update_food_cart", args);
         const res = await food("get_food_cart", args);
@@ -274,6 +275,7 @@ export function useEvening(props: Props) {
             : 0;
   return {
     props,
+    itemOnly: !live && source === "Swiggy app",
     bills,
     imported: imported.current,
     changeMenu: (file?: MenuFile) => {

@@ -1,8 +1,20 @@
-# Replacing the restaurant sample
+# Restaurant prices and individual bills
 
 The campus menu already comes from JIIT’s Annapurna notice board for 14–20 December 2026. The restaurant and individual delivery bills are a separate data source.
 
-## Easiest option
+## Included in Replay
+
+The default menu uses three fully legible items from a Burger King cart in the Swiggy app on 20 December 2026. The displayed item prices include the visible offers. Restaurant ratings and fees for ordering each item separately were unavailable. No screenshots or personal details are stored in this project.
+
+| Item | Displayed price before checkout fees |
+| --- | ---: |
+| Original Whopper Veg, burger only | ₹199 |
+| 2 Veg Crunchy Tacos + Crispy Veg Burger | ₹179 |
+| Crispy Veg Double Patty Burger | ₹79 |
+
+The fourth item had a truncated name. The ₹632 checkout covers all four items. Dividing that total across dishes would give misleading results. The demo compares item prices to the proposed Batch price and leaves the solo total unknown. It does not claim a verified delivery saving or a restaurant partnership.
+
+## To show individual checkout totals
 
 Use the Swiggy app with delivery set near JIIT Sector 62. Choose one open restaurant and three single-serving mains, including at least one vegetarian dish. No purchase is needed.
 

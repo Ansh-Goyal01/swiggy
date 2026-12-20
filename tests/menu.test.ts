@@ -16,7 +16,7 @@ it("uses the Sunday meal for the demo date", () => {
 });
 it("stops at the decision for a failed drop even when skipping to pickup", () => {
   const b = new Batch("Just short");
-  b.join("student", "paneer");
+  b.join("student", "whopper");
   b.advance(drop);
   expect(b.minute).toBe(cutoff);
   expect(b.state).toBe("released");
@@ -56,5 +56,23 @@ it("rejects partial or inconsistent files and unexpected personal fields", () =>
     },
   ]) {
     expect(menuFile.safeParse(candidate).success).toBe(false);
+  }
+});
+
+it("keeps app item prices distinct from a delivered total", () => {
+  const menu = simulatedFood("get_restaurant_menu");
+  expect(menu).toMatchObject({
+    source: "Swiggy app",
+    recorded: "2026-12-20",
+    data: {
+      restaurant: { name: "Burger King" },
+      dishes: [{ price: 199 }, { price: 179 }, { price: 79 }],
+    },
+  });
+  expect(JSON.stringify(menu)).not.toContain('"total"');
+  for (const dish of ["whopper", "tacos", "double-patty"]) {
+    expect(() => simulatedFood("get_food_cart", dish)).toThrow(
+      "Individual fees",
+    );
   }
 });

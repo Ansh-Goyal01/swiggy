@@ -122,7 +122,7 @@ export default function Welcome({
           <p>
             Join tonight’s dinner drop at your hostel gate.{" "}
             <br className="wide" />
-            Everyone orders separately, everyone saves.
+            Order separately and compare your price.
           </p>
           <form
             onSubmit={async (e) => {
@@ -187,7 +187,7 @@ export default function Welcome({
             <small className="runtime">
               <Clock3 size={15} />
               {offline
-                ? "Offline demo · Sample data"
+                ? "Offline demo · Swiggy item prices"
                 : "3-minute interactive demo"}
             </small>
           )}

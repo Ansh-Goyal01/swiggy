@@ -28,7 +28,7 @@ for (const [i, scenario] of scenarios.entries()) {
       await click(scenario);
     }
     await click("Compare dinner");
-    await expect(page.getByText("Save ₹30 tonight")).toBeVisible();
+    await expect(page.getByText("₹80 below item price")).toBeVisible();
     await click("Join the Batch");
     await click("Reserve with UPI");
     await click("Approve hold");
@@ -40,7 +40,7 @@ for (const [i, scenario] of scenarios.entries()) {
       ).toBeVisible();
       await expect(page.getByText("Dinner starts in 30 min")).toBeVisible();
       await expect(page.getByText(/7:30–9:30 pm/)).toBeVisible();
-      await click("Order now at");
+      await click("Preview solo order");
       await expect(page.getByText("Order preview")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(page.getByText("Order preview")).toBeHidden();
@@ -85,10 +85,10 @@ test("phone switches to Captain and completes a simulated handover", async ({
       .getByRole("button", { name: new RegExp(name) })
       .first()
       .click();
-  await action("Rajma Chawal");
-  await expect(page.getByText("Save ₹20 tonight")).toBeVisible();
-  await action("View bill");
-  await expect(page.locator(".bill")).toContainText("₹139");
+  await action("Crispy Veg Double Patty Burger");
+  await expect(page.getByText("Solo is ₹40 less before fees")).toBeVisible();
+  await action("Price details");
+  await expect(page.locator(".bill")).toContainText("₹79");
   await action("Back$");
   await action("Join the Batch");
   await action("Reserve with UPI");
@@ -182,7 +182,7 @@ test("import applies the right single-dish total through reservation and resets"
   await page.getByRole("button", { name: /Approve hold/ }).click();
   await expect(page.getByText("You’re in. #12 of 20")).toBeVisible();
   await page.getByRole("button", { name: "Restore original menu" }).click();
-  await expect(page.locator(".restaurant")).toContainText("The Bowl Company");
+  await expect(page.locator(".restaurant")).toContainText("Burger King");
 });
 
 test("campus menu stays available while restaurant data loads", async ({

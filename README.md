@@ -10,7 +10,7 @@ For the quickest demo, unzip the [offline version](docs/Swiggy-Batch-Offline.zip
 
 ## Quick start
 
-Use Node.js 22.13+ and pnpm 11.25.0. The application includes the fonts, original illustration and sample data.
+Use Node.js 22.13+ and pnpm 11.25.0. The application includes the fonts, original illustration and transcribed Swiggy item prices.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -27,7 +27,7 @@ Run `pnpm build` and then `pnpm run offline`. Open `dist/Swiggy-Batch-Offline.ht
 
 ## Run an evening
 
-1. Choose **Replay mode** and start. Tap **Mess tonight** to browse the week at Annapurna. Close the menu and select the paneer bowl. The sample bill totals ₹149. Joining costs ₹119, including fees.
+1. Choose **Replay mode** and start. Tap **Mess tonight** to browse the week at Annapurna. Select the Original Whopper Veg and open **Price details**. Its ₹199 item price is ₹80 above the simulated ₹119 Batch offer. The Crispy Veg Double Patty Burger costs ₹79 before fees, so its item price is lower than the offer.
 2. Choose **Join the Batch**, reserve with UPI and approve the simulated hold. You are reservation 12. The clock advances by one demo minute per second after reservation.
 3. Skip to 7 pm. A successful drop charges the simulated hold. Skip to 8:30 pm to see the ticket for bag 14.
 4. Switch to **Captain**, scan the code, then view the drop summary. A code can only be redeemed once. The desk holds late bags until 9:15 pm.
@@ -41,8 +41,8 @@ On narrow screens the **Demo** button opens the role selector, controls and log.
 | --- | --- |
 | Campus meals | JIIT Sector 62, Annapurna. Lunch runs from noon to 2 pm. Dinner runs from 7:30 to 9:30 pm. The Sunday menu comes from the 14–20 December 2026 notice. A failed Batch releases the hold 30 minutes before dinner starts. |
 | Imported bills | Load a validated three-dish menu from **Scenarios**. See the [restaurant data guide](docs/restaurant-data.md) for what to capture and how to export. |
-| Sample Replay | The example restaurant, restaurant dishes and solo bills are illustrative. They are labeled on screen. No Swiggy sign-in or purchase is required. |
-| Recorded Replay | Local, sanitized recordings take precedence over the matching sample tools. Recorded results carry their capture date. |
+| Swiggy app Replay | The three Burger King item prices were transcribed from a Swiggy cart on 20 December 2026. The cart had four items. Single-item delivery, taxes, fees and total are unknown. The proposed ₹119 Batch price is a simulation. |
+| Recorded Replay | Local, sanitized recordings take precedence over the matching app data. Recorded results carry their capture date. |
 | Live | Server-side Food MCP over Streamable HTTP, using Swiggy OAuth with PKCE. Live discovery failures switch to Replay. A cart update requires explicit permission to replace the real cart. |
 | Simulated | The crowd, holds, charges, release, bulk dispatch, Captain scan and drop summary are simulated. The web app verifies the QR code on the server. The offline demo verifies it in the browser. No device camera or bank access is required. |
 | State | Sessions use encrypted HTTP-only cookies. Active evenings and live cart references use process memory. Use a single running Node process for the demo. Restarts and multiple workers can lose state. |

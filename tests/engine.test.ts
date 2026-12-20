@@ -24,15 +24,15 @@ describe("drop economics", () => {
 describe("evening", () => {
   it("charges once, rejects late holds and scans a single time", () => {
     const b = new Batch();
-    expect(b.join("student", "paneer").position).toBe(12);
-    expect(() => b.join("student", "paneer")).toThrow();
+    expect(b.join("student", "whopper").position).toBe(12);
+    expect(() => b.join("student", "whopper")).toThrow();
     b.advance(100);
     expect(b.count).toBe(20);
     expect(b.state).toBe("open");
     b.advance(120);
     expect(b.state).toBe("confirmed");
     expect(b.holds.every((h) => h.paid)).toBe(true);
-    expect(() => b.join("late", "paneer")).toThrow();
+    expect(() => b.join("late", "whopper")).toThrow();
     const token = b.view().qrToken!;
     expect(() => b.verify(token)).toThrow();
     b.advance(210);
@@ -45,17 +45,17 @@ describe("evening", () => {
   });
   it("releases every hold if short", () => {
     const b = new Batch("Just short");
-    b.join("student", "rajma");
+    b.join("student", "double-patty");
     b.advance(120);
     expect(b.state).toBe("released");
     expect(b.count).toBe(17);
     expect(b.holds.every((h) => !h.paid && !h.qrToken)).toBe(true);
-    expect(() => b.join("late", "rajma")).toThrow();
+    expect(() => b.join("late", "double-patty")).toThrow();
     expect(b.view().contribution).toBe(0);
   });
   it("handles late arrivals and a desk cutoff", () => {
     const b = new Batch();
-    b.join("student", "paneer");
+    b.join("student", "whopper");
     b.advance(225);
     expect(b.view().bags[11].status).toBe("Held at desk");
     b.advance(255);
@@ -66,7 +66,7 @@ describe("evening", () => {
     expect(crowd(118, scenarios[2]) + 1).toBe(21);
     for (const scenario of scenarios) {
       const b = new Batch(scenario);
-      b.join("student", "rajma");
+      b.join("student", "double-patty");
       for (let m = 0; m <= 120; m++) {
         b.advance(m);
         expect(b.count).toBe(crowd(m, scenario) + 1);
@@ -81,7 +81,7 @@ describe("evening", () => {
     });
     execute(b, "join_batch", {
       batchId,
-      dishId: "paneer",
+      dishId: "whopper",
       studentId: "student",
     });
     expect(execute(b, "batch_status", { batchId })).toMatchObject({

@@ -42,7 +42,7 @@ export function Tag({ e }: { e?: Evening }) {
             ? "Replay · " + e.recorded
             : e.source === "Imported"
               ? "Imported · " + e.recorded
-              : "Replay · Sample"
+              : "Replay · Swiggy app"
         : "Simulated"}
     </span>
   );
@@ -234,7 +234,8 @@ function Choice({
 }: P & { solo: boolean; setSolo: (v: boolean) => void }) {
   const d = e.dish!,
     cart = e.cart,
-    saving = cart ? cart.total - defaults.price : 0;
+    saving =
+      (e.itemOnly ? d.price : (cart?.total ?? defaults.price)) - defaults.price;
   return (
     <>
       <div className="row">
@@ -260,10 +261,10 @@ function Choice({
         <h3>Choose your dinner</h3>
         <button
           className="text"
-          disabled={!cart}
+          disabled={!cart && !e.itemOnly}
           onClick={() => e.open("cart")}
         >
-          View bill
+          {e.itemOnly ? "Price details" : "View bill"}
         </button>
       </div>
       <button
@@ -272,10 +273,21 @@ function Choice({
         onClick={() => setSolo(true)}
       >
         <span className="row">
-          <b>Order now</b>
-          <strong>{cart ? money(cart.total) : "…"}</strong>
+          <b>{e.itemOnly ? "Order solo" : "Order now"}</b>
+          <strong>
+            {e.itemOnly ? money(d.price) : cart ? money(cart.total) : "…"}
+          </strong>
         </span>
-        <small>Arrives in about 35 min · Fees included</small>
+        <small>
+          {e.itemOnly
+            ? "Swiggy item price · Fees excluded"
+            : "Arrives in about 35 min · Fees included"}
+        </small>
+        {e.itemOnly && saving < 0 && (
+          <span className="save">
+            Solo is {money(-saving)} less before fees
+          </span>
+        )}
       </button>
       <button
         className="option"
@@ -289,7 +301,11 @@ function Choice({
         <small>Pay only if {e.view?.threshold} join by 7:00 pm.</small>
         <span className="row">
           {saving > 0 && (
-            <span className="save">Save {money(saving)} tonight</span>
+            <span className="save">
+              {e.itemOnly
+                ? money(saving) + " below item price"
+                : "Save " + money(saving) + " tonight"}
+            </span>
           )}
           <Tag />
         </span>
@@ -518,11 +534,15 @@ export function Student({ e, companion }: P & { companion: boolean }) {
       },
     ],
     dish: [
-      !e.cart
-        ? "Getting total…"
-        : solo
-          ? "Order now · " + money(e.cart.total)
-          : "Join the Batch · " + price,
+      e.itemOnly
+        ? solo
+          ? "Preview solo order"
+          : "Join the Batch · " + price
+        : !e.cart
+          ? "Getting total…"
+          : solo
+            ? "Order now · " + money(e.cart.total)
+            : "Join the Batch · " + price,
       () =>
         solo ? (e.live ? e.realOrder() : e.open("solo")) : e.open("reserve"),
     ],
@@ -530,7 +550,9 @@ export function Student({ e, companion }: P & { companion: boolean }) {
     decision:
       v?.state === "released"
         ? [
-            "Order now at " + money(e.cart?.total ?? 0) + " instead",
+            e.itemOnly
+              ? "Preview solo order"
+              : "Order now at " + money(e.cart?.total ?? 0) + " instead",
             () => (e.live ? e.realOrder() : e.open("solo")),
           ]
         : ["Skip to 8:30 pm", () => e.go(drop)],
@@ -691,6 +713,26 @@ export function Captain({ e }: P) {
   );
 }
 export function Bill({ e }: P) {
+  if (e.itemOnly && e.dish)
+    return (
+      <>
+        <div className="bill">
+          <div className="row">
+            {e.dish.name} × 1 <strong>{money(e.dish.price)}</strong>
+          </div>
+          <div className="row">
+            Delivery, taxes & fees<span>Unknown</span>
+          </div>
+        </div>
+        <p>
+          Item price shown in the Swiggy app on 20 December 2026. The cart held
+          four items, so the price of delivery for this item alone is unknown.
+        </p>
+        <small>
+          The {price} Batch price is simulated. Offers may change at checkout.
+        </small>
+      </>
+    );
   const c = e.cart!;
   return (
     <div className="bill">
@@ -755,7 +797,13 @@ export function SheetContent({ e }: P) {
     return (
       <>
         <Tag e={e} />
-        <h2>{sheet === "cart" ? "Your bill" : "Order preview"}</h2>
+        <h2>
+          {sheet === "cart"
+            ? e.itemOnly
+              ? "Price details"
+              : "Your bill"
+            : "Order preview"}
+        </h2>
         <Bill e={e} />
         {sheet === "solo" && (
           <p>Replay can’t place a real order. Nothing will be charged.</p>
