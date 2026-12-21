@@ -91,7 +91,11 @@ export function useEvening(props: Props) {
         ? "1 meal"
         : tool === "get_addresses"
           ? "Saved areas"
-          : "Gate 2",
+          : args.existing
+            ? "Single-item bill"
+            : useLive
+              ? "Swiggy"
+              : "Gate 2",
       useLive ? "Live" : "Replay",
     );
     if (res.recorded) date(res.recorded);
@@ -120,7 +124,12 @@ export function useEvening(props: Props) {
     setView(v);
     return v;
   }
-  async function load(mode: Scenario, isLive: boolean, index?: number) {
+  async function load(
+    mode: Scenario,
+    isLive: boolean,
+    index?: number,
+    restaurant?: string,
+  ) {
     try {
       if (index === undefined) {
         const { data } = await food("get_addresses", {}, isLive);
@@ -131,13 +140,24 @@ export function useEvening(props: Props) {
         setArea(data.areas[0]);
       } else setArea(areas[index]);
       if (!isLive) await food("flush_food_cart", {}, false);
-      await food("search_restaurants", { index: index ?? 0 }, isLive);
+      await food(
+        "search_restaurants",
+        { index: index ?? 0, restaurant },
+        isLive,
+      );
       const m = await food("get_restaurant_menu", {}, isLive);
       label(m.source);
       setMenu(m.data);
       await batch("list_batches", 0, mode);
     } catch (e) {
       if (!isLive) throw e;
+      if (index !== undefined) {
+        setArea("");
+        toast.error(
+          "No eligible menu found here. Try another area or restaurant.",
+        );
+        return;
+      }
       await fallback(mode);
     }
   }
@@ -210,6 +230,7 @@ export function useEvening(props: Props) {
     return () => clearTimeout(timer);
   }, [screen, minute, paused, busy, view, issue, sheet]);
   function select(d: Dish, consent = false) {
+    setCart(undefined);
     pick(d);
     if (live && !consent) {
       open("live");
@@ -230,8 +251,12 @@ export function useEvening(props: Props) {
         if (live && res.source === "Live")
           setBills((prev) => ({ ...prev, [d.id]: res.data }));
       } catch (e) {
-        if (live) await fallback(scenario);
-        else throw e;
+        if (live) {
+          page("tonight");
+          toast.error(
+            "Couldn’t verify that meal. Check your Swiggy cart before continuing.",
+          );
+        } else throw e;
       }
     });
   }
@@ -319,6 +344,7 @@ export function useEvening(props: Props) {
     food,
     summarize,
     realOrder,
-    selectAddress: (i: number) => run(() => load(scenario, true, i)),
+    selectAddress: (i: number, restaurant: string) =>
+      run(() => load(scenario, true, i, restaurant)),
   };
 }

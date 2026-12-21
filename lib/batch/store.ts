@@ -3,6 +3,14 @@ type Room = {
   batch?: Batch;
   menu?: Menu;
   address?: string;
+  ambiguousAddress?: boolean;
+  duplicateAreas?: boolean[];
+  quote?: string;
+  quoteUntil?: number;
+  capture?: { restaurant: string; address: string };
+  nextCheck?: number;
+  checkUntil?: number;
+  checkInterval?: number;
   addresses?: string[];
   clearFor?: string;
   confirmable?: boolean;

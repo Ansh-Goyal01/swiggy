@@ -2,6 +2,19 @@ import { useRef, useState } from "react";
 import { FileDown, FileUp } from "lucide-react";
 import { menuFile, exportLiveMenu } from "@/lib/swiggy/menu-file";
 import type { Evening } from "../useEvening";
+export function downloadMenu(
+  menu: Parameters<typeof exportLiveMenu>[0],
+  bills: Evening["bills"],
+) {
+  const file = exportLiveMenu(menu, bills);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }),
+  );
+  a.download = "Swiggy-Batch-menu.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 export default function MenuTransfer({ e }: { e: Evening }) {
   const input = useRef<HTMLInputElement>(null);
   const [error, fail] = useState("");
@@ -21,14 +34,7 @@ export default function MenuTransfer({ e }: { e: Evening }) {
   function download() {
     if (!e.menu) return;
     try {
-      const file = exportLiveMenu(e.menu, e.bills);
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(
-        new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }),
-      );
-      a.download = "Swiggy-Batch-menu.json";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      downloadMenu(e.menu, e.bills);
     } catch {
       fail(
         "Couldn’t verify all three bills. Check that every dish has a complete total.",

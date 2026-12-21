@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { localCheckout } from "@/lib/swiggy/checkout";
 import { session, dev } from "@/lib/session";
 import Welcome from "@/components/Welcome";
 import Stage from "@/components/Stage";
@@ -13,7 +15,7 @@ export default async function Page({
     return (
       <Stage
         live={live}
-        ordering={process.env.ALLOW_REAL_ORDERS === "true"}
+        ordering={live && localCheckout((await headers()).get("host"))}
         recording={
           process.env.NODE_ENV === "development" &&
           !!process.env.SWIGGY_REDIRECT_URI?.startsWith("http://localhost:")

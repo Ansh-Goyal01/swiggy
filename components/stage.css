@@ -1275,3 +1275,34 @@
 .dish > span {
   overflow-wrap: anywhere;
 }
+.liveChoice,
+.feeList > div,
+.reviewAddress {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.liveChoice select {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  font-weight: 500;
+  padding: 14px;
+  width: 100%;
+}
+.feeList > div + div {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.feeList svg {
+  color: var(--leaf);
+}
+.reviewAddress {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+}
+.reviewAddress input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+}

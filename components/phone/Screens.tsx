@@ -1,3 +1,4 @@
+import { LiveBills } from "./LiveBills";
 import { offline } from "@/lib/platform";
 import { MessCard, MessMenu } from "./Annapurna";
 import { useState } from "react";
@@ -139,19 +140,7 @@ function Tonight({ e }: P) {
     return (
       <>
         <Tag e={e} />
-        <h2>Choose your area</h2>
-        <p>Confirm the saved Swiggy address to use for this dinner.</p>
-        {e.areas.map((area, i) => (
-          <button
-            key={i}
-            disabled={e.busy}
-            className="card row"
-            onClick={() => e.selectAddress(i)}
-          >
-            Address {i + 1} · {area}
-            <ChevronRight />
-          </button>
-        ))}
+        <LiveBills e={e} />
       </>
     );
   return (
@@ -159,7 +148,8 @@ function Tonight({ e }: P) {
       <div className="row">
         <span className="inline location">
           <MapPin />
-          {e.area || "JIIT, Sector 62"} · Gate 2
+          {e.area || "JIIT, Sector 62"}
+          {!e.live && " · Gate 2"}
         </span>
         {m && v ? (
           <Tag e={e} />

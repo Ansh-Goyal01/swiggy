@@ -1,3 +1,4 @@
+import appMenu from "../../fixtures/swiggy-app.json";
 import { z } from "zod";
 import type { Cart } from "./types";
 const text = z.string().min(1).max(300);
@@ -56,6 +57,7 @@ export function checkCart(
   raw: unknown,
   dishId: string,
   restaurantId: string,
+  readOnly = false,
 ): Cart {
   const c = z
     .object({
@@ -67,14 +69,17 @@ export function checkCart(
             quantity: z.literal(1),
             in_stock: z.boolean().optional(),
             addons: z.array(z.unknown()).max(0).optional(),
-            variants: z.array(z.unknown()).max(0).optional(),
+            variants: z
+              .array(z.object({ name: text }))
+              .max(readOnly ? 8 : 0)
+              .optional(),
           }),
         )
         .length(1),
       pricing: z.object({
         item_total: z.number().positive(),
-        delivery_charge: z.number(),
-        taxes_and_charges: z.number(),
+        delivery_charge: z.number().nonnegative(),
+        taxes_and_charges: z.number().nonnegative(),
         to_pay: z.number().positive(),
       }),
     })
@@ -92,7 +97,8 @@ export function checkCart(
     delivery,
     taxes,
     total,
-    discount: item + delivery + taxes - total,
+    discount: Math.round((item + delivery + taxes - total) * 100) / 100,
+    selection: c.items[0].variants?.map((v) => v.name).join(" · ") || undefined,
   };
 }
 export function safeArea(line: string) {
@@ -109,4 +115,33 @@ export function canPlace(
     cart.total > 0 &&
     cart.total < 1000
   );
+}
+
+// Inspect a cart assembled in Swiggy. Never convert this read into an order authorization.
+export function inspectBurgerCart(raw: unknown) {
+  const cart = z
+    .object({
+      restaurant: z.object({ id: text, name: text.optional() }),
+      items: z
+        .array(
+          z.object({
+            name: text,
+            menu_item_id: text,
+            is_veg: z.union([z.boolean(), z.string(), z.number()]).optional(),
+          }),
+        )
+        .length(1),
+    })
+    .parse(raw);
+  const item = cart.items[0];
+  if (
+    item.is_veg !== undefined &&
+    !["true", "1", "veg"].includes(String(item.is_veg).toLowerCase())
+  )
+    throw Error();
+  const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const target = appMenu.dishes.find((d) => key(d.name) === key(item.name));
+  if (!target) throw Error();
+  const bill = checkCart(raw, item.menu_item_id, cart.restaurant.id, true);
+  return { restaurant: cart.restaurant, bill: { ...bill, dish: target.id } };
 }

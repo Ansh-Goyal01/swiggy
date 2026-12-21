@@ -210,6 +210,7 @@ function Scenarios({ e }: P) {
 function RealOrder({ e }: P) {
   const [options, set] = useState<{ cash: boolean; upi: boolean }>(),
     [method, pay] = useState(""),
+    [reviewed, review] = useState(false),
     [code, type] = useState(""),
     [busy, wait] = useState(false),
     [status, say] = useState(""),
@@ -225,7 +226,7 @@ function RealOrder({ e }: P) {
       wait(false);
     }
   }
-  if (!e.live || !e.props.ordering || !e.cart || e.cart.total >= 1000)
+  if (!e.live || !e.props.ordering || !e.cart?.quote || e.cart.total >= 1000)
     return (
       <div className="empty card">
         <LockKeyhole />
@@ -236,7 +237,7 @@ function RealOrder({ e }: P) {
               ? "This offline demo cannot place real orders."
               : "Replay can’t place orders. Sign in with Swiggy in Live mode to use a real cart."
             : !e.props.ordering
-              ? "Real orders are disabled in this environment."
+              ? "This session is for quotes only. Use the private checkout launcher for a real order."
               : "Select one live dish with a total below " + money(1000) + "."}
         </p>
         {!e.live && (
@@ -273,7 +274,7 @@ function RealOrder({ e }: P) {
                     show("");
                   } else {
                     say(p.status);
-                    if (p.confirmed) show("");
+                    if (p.confirmed || p.terminal) show("");
                   }
                 } else say((await e.food("track_food_order")).data.status);
               })
@@ -289,7 +290,15 @@ function RealOrder({ e }: P) {
               className="secondary"
               disabled={busy}
               onClick={() =>
-                run(async () => set((await e.food("get_payment_options")).data))
+                run(async () =>
+                  set(
+                    (
+                      await e.food("get_payment_options", {
+                        quote: e.cart!.quote,
+                      })
+                    ).data,
+                  ),
+                )
               }
             >
               Load payment options
@@ -300,7 +309,12 @@ function RealOrder({ e }: P) {
                 <button
                   className="card"
                   aria-pressed={method === "cash"}
-                  onClick={() => pay("cash")}
+                  disabled={busy}
+                  onClick={() => {
+                    pay("cash");
+                    type("");
+                    review(false);
+                  }}
                 >
                   Pay on delivery
                 </button>
@@ -309,7 +323,12 @@ function RealOrder({ e }: P) {
                 <button
                   className="card"
                   aria-pressed={method === "upi"}
-                  onClick={() => pay("upi")}
+                  disabled={busy}
+                  onClick={() => {
+                    pay("upi");
+                    type("");
+                    review(false);
+                  }}
                 >
                   UPI via QR
                 </button>
@@ -318,24 +337,37 @@ function RealOrder({ e }: P) {
                 <p>No supported payment method available.</p>
               ) : (
                 <>
+                  <label className="reviewAddress">
+                    <input
+                      type="checkbox"
+                      checked={reviewed}
+                      disabled={busy || !method}
+                      onChange={(ev) => review(ev.target.checked)}
+                    />
+                    I checked the saved address and bill in Swiggy. This is a
+                    solo delivery to that address.
+                  </label>
                   <label>
                     This places a real, final order. Type PLACE to confirm.
                     <input
                       type="text"
                       value={code}
+                      disabled={!reviewed || busy}
                       onChange={(ev) => type(ev.target.value)}
                       autoComplete="off"
                     />
                   </label>
                   <button
                     className="primary"
-                    disabled={busy || !method || code !== "PLACE"}
+                    disabled={busy || !method || !reviewed || code !== "PLACE"}
                     onClick={() =>
                       run(async () => {
                         lock(true);
                         say("Submitting once…");
                         const res = await e.food("place_food_order", {
                           method,
+                          reviewed,
+                          quote: e.cart!.quote,
                           code,
                           total: e.cart!.total,
                           dishId: e.cart!.dish,
@@ -382,7 +414,7 @@ export default function Panel({ e }: P) {
           <Calls key="log" e={e} />,
           <Economics key="econ" />,
           <Scenarios key="scenario" e={e} />,
-          <RealOrder key={e.cart?.dish || "real"} e={e} />,
+          <RealOrder key={e.cart?.quote || "real"} e={e} />,
         ].map((item, i) => (
           <Tabs.Content forceMount key={i} value={tabs[i]}>
             {item}

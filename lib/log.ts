@@ -80,7 +80,7 @@ export async function call<T>(
     // Only display public menu and operational data. No QR codes, address data or payment payloads.
     const safe = JSON.parse(
       JSON.stringify(result, (k, v) =>
-        /qr|address|areas|token|phone|orderId|paas|imageUrl|bags/i.test(k)
+        /qr|quote|address|areas|token|phone|orderId|paas|imageUrl|bags/i.test(k)
           ? "[private]"
           : v,
       ),

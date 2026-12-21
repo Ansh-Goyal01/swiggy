@@ -1,6 +1,8 @@
 import type { Menu } from "../batch/engine";
 export type Cart = {
   dish: string;
+  quote?: string;
+  selection?: string;
   total: number;
   item: number;
   delivery: number;
@@ -19,6 +21,7 @@ export type Food = {
   place_food_order: { status: string; qr?: string };
   check_payment_status: {
     status: string;
+    terminal: boolean;
     confirmed: boolean;
     success: boolean;
   };

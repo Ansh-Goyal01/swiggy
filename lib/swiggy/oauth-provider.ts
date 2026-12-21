@@ -73,6 +73,8 @@ export async function oauth(req: Request, callback = false) {
       code_verifier: flow.verifier,
     });
     if (!token.access_token) return failed();
+    // Never reuse the previous account's address, cart or checkout approval.
+    s.id = randomBytes(32).toString("base64url");
     s.access = token.access_token;
     s.expires =
       Date.now() + Math.min(token.expires_in ?? 432000, 432000) * 1000;

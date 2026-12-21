@@ -15,6 +15,11 @@ const display = localFont({
   variable: "--serif",
 });
 export const metadata = {
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : "http://localhost:3000",
+  ),
   title: "Batch by Swiggy · Dinner at Gate 2",
   description:
     "Order solo. Pay the group price. An interactive campus dinner concept.",

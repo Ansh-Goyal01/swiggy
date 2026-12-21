@@ -43,7 +43,7 @@ On narrow screens the **Demo** button opens the role selector, controls and log.
 | Imported bills | Load a validated three-dish menu from **Scenarios**. See the [restaurant data guide](docs/restaurant-data.md) for what to capture and how to export. |
 | Swiggy app Replay | The three Burger King item prices were transcribed from a Swiggy cart on 20 December 2026. The cart had four items. Single-item delivery, taxes, fees and total are unknown. The proposed ₹119 Batch price is a simulation. |
 | Recorded Replay | Local, sanitized recordings take precedence over the matching app data. Recorded results carry their capture date. |
-| Live | Server-side Food MCP over Streamable HTTP, using Swiggy OAuth with PKCE. Live discovery failures switch to Replay. A cart update requires explicit permission to replace the real cart. |
+| Live | Server-side Food MCP over Streamable HTTP, using Swiggy OAuth with PKCE. An initial address lookup failure switches to Replay. Other live errors leave you in control of your cart. A cart update requires explicit permission to replace the real cart. |
 | Simulated | The crowd, holds, charges, release, bulk dispatch, Captain scan and drop summary are simulated. The web app verifies the QR code on the server. The offline demo verifies it in the browser. No device camera or bank access is required. |
 | State | Sessions use encrypted HTTP-only cookies. Active evenings and live cart references use process memory. Use a single running Node process for the demo. Restarts and multiple workers can lose state. |
 
@@ -59,7 +59,15 @@ The default threshold is `ceil(300 / (119 − 99)) + 5 = 20`. At 20 meals the mo
 | `APP_MODE` | Initial mode, normally `replay` |
 | `SWIGGY_REDIRECT_URI` | Exact allowed callback, locally `http://localhost:3000/api/auth/swiggy/callback` |
 | `SWIGGY_MCP_FOOD_URL` | Defaults to `https://mcp.swiggy.com/food` |
-| `ALLOW_REAL_ORDERS` | Defaults to `false`. Leave disabled for demonstrations. |
+| `ALLOW_REAL_ORDERS` | Defaults to `false`. Enforced off on Vercel. The private checkout launcher enables this for localhost only. |
+
+### Windows and local Live sessions
+
+Use Node.js 24 LTS. On Windows, open **Start Swiggy.cmd** in the extracted project. Option **1** starts Live with payments disabled. Option **2** enables the separately confirmed single-meal checkout. From a terminal with dependencies installed, use `pnpm live` or `pnpm live:checkout` respectively. The launcher runs a production build, binds only to localhost, and prints a fresh session passcode. Keep that terminal open, visit [localhost:3000](http://localhost:3000) and sign in on Swiggy’s own page. Keep OTPs private. Close the terminal when finished.
+
+For fee verification, select **Read my cart · Burger King** and a saved area. Follow the [three-bill guide](docs/restaurant-data.md). For checkout, select **Browse Burger King** or **Browse nearby biryani**. If the current cart is important, leave it untouched. The browse flow explicitly asks before replacing it.
+
+The hosted site must use a callback approved by Swiggy. After approval, set `SWIGGY_REDIRECT_URI` to `https://swiggy-eight-mu.vercel.app/api/auth/swiggy/callback` in Vercel Production and redeploy. Keep Replay as the default and leave real orders disabled. Registration alone cannot verify the redirect after OTP.
 
 ### Live data and recording
 
@@ -69,7 +77,7 @@ To capture a recording in localhost development, turn on **Record safe fields lo
 
 For a single portable file, select each dish in the same Live session, then choose **Scenarios → Export bills**. The file is usable in both versions. See [restaurant data](docs/restaurant-data.md) for the price fields and privacy checklist.
 
-Real checkout is optional and separate. On an explicitly enabled server, the **Real order** tab requires Live mode, one meal, an available payment method, a current bill below ₹1,000 and typing `PLACE`. This can create a final order. The server rechecks the cart and locks the session before sending the request. It never retries placement automatically. Check Swiggy directly if the result is uncertain. An in-memory demo is unsuitable for unattended ordering or payment processing.
+Real checkout is optional and separate. The private **Real order** tab requires Live mode, one simple meal, an available payment method, a bill below ₹1,000 from the last five minutes, review of the saved address and total in Swiggy, and typing `PLACE`. If two addresses have the same masked label, complete checkout directly in Swiggy. The app offers pay on delivery or a Swiggy-hosted UPI payment link when available. After paying, return to the same tab and choose **Check payment**. Keep the page open until you verify the status in Swiggy. This can create a final order. The server rechecks the cart and locks the session before sending the request. It never retries placement automatically. Check Swiggy directly if the result is uncertain. An in-memory demo is unsuitable for unattended ordering or payment processing.
 
 [Swiggy authentication](https://mcp.swiggy.com/builders/docs/start/authenticate/) · [Food order reference](https://mcp.swiggy.com/builders/docs/build/recipes/order-food/) · [UPI flow](https://mcp.swiggy.com/builders/docs/build/recipes/pay-with-upi/)
 

@@ -14,7 +14,14 @@ The default menu uses three fully legible items from a Burger King cart in the S
 
 The fourth item had a truncated name. The ₹632 checkout covers all four items. Dividing that total across dishes would give misleading results. The demo compares item prices to the proposed Batch price and leaves the solo total unknown. It does not claim a verified delivery saving or a restaurant partnership.
 
-## To show individual checkout totals
+## Read three quotes from Swiggy
+
+1. Launch the private app in quotes mode. On Windows, open **Start Swiggy.cmd** and choose **1**. Sign in to Swiggy. Choose **Read my cart · Burger King**, then the saved area you will use for all three bills.
+2. In the Swiggy app on the same account, build a cart containing only the first dish above, quantity one, without extra add-ons. Return to Batch and select **Read my cart**. Repeat for the other two dishes using the same outlet and address. The reader issues no cart writes or order requests. If the cart does not sync across clients, use the manual option below.
+3. Check the dish names, selected variants, charges and totals. Select **Export three bills**. This saves a JSON file with the prices for this session. Identifiers, address and payment details are excluded. The single-item subtotal supplies the item price for this read-only export.
+4. In Replay choose **Scenarios → Import menu JSON** to use the file. Reloading the app restores the original menu. Live quotes can change with location, offers and time.
+
+## Manual alternative
 
 Use the Swiggy app with delivery set near JIIT Sector 62. Choose one open restaurant and three single-serving mains, including at least one vegetarian dish. No purchase is needed.
 
